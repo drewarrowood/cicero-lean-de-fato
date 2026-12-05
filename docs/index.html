@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>De Fato</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      margin: 0 auto;
+      max-width: 42rem;
+      padding: 2.5rem 1.25rem 4rem;
+      font: 1.05rem/1.55 Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+    }
+    h1 { font-weight: 600; line-height: 1.2; margin-bottom: 0.6rem; }
+    h2 { font-size: 1.15rem; margin-top: 2rem; }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9rem; }
+    pre { overflow-x: auto; padding: 0.8rem 1rem; background: #f4f1ea; border-radius: 6px; }
+    @media (prefers-color-scheme: dark) {
+      pre { background: #2a2824; }
+    }
+    table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+    th, td { text-align: left; vertical-align: top; padding: 0.4rem 0.6rem 0.4rem 0; border-top: 1px solid #ccc; }
+    a { color: inherit; }
+  </style>
+</head>
+<body>
+  <h1>De Fato</h1>
+  <p>A small Lean 4 formalization of one step in the discussion Cicero gives in <em>De Fato</em> (about sections 20–21), in paraphrase.</p>
+  <p>Chrysippus held that every proposition, including those about the future, is true or false, and took that bivalence to imply that everything happens by fate. Epicurus denied bivalence for future contingents, to leave room for freedom. Cicero mocked that price and still argued against fate. The question isolated here is whether bivalence is what turns a premise that present truth settles the outcome into fatalism.</p>
+  <p><strong>What is proved.</strong> Present truth that settles a future proposition, together with bivalence for future propositions at the present, implies that no future proposition is contingent, and a two-branch model satisfies the settling premise while a future proposition remains contingent because bivalence fails there.</p>
+  <p><strong>What this does not show.</strong> The Lean certificate checks that these proofs follow from the definitions in this repository; it does not show that those definitions capture Chrysippus, Epicurus, or Cicero, and it does not show that the premises are true.</p>
+
+  <h2>How to build</h2>
+  <p>Lean 4 <strong>4.34.0</strong>, pinned in <code>lean-toolchain</code>. No Mathlib.</p>
+  <pre>curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh
+source "$HOME/.elan/env"
+lake build</pre>
+  <p><code>lake build</code> succeeds with no <code>sorry</code>. It also runs <code>#print axioms</code> via <code>DeFato/PrintAxioms.lean</code>. The transcript is committed in <code>AXIOMS.md</code>.</p>
+
+  <h2>The two-branch model</h2>
+  <p><code>Moment</code> is <code>now</code> or <code>later</code>. Two branches are still open now. A future proposition says, of each branch, whether an event holds later. It is affirmed now only when it holds later on both branches, and it is settled when every later evaluation affirms it. The sea battle holds on the left branch only, so now it is open: neither it nor its negation is true now, and it is neither settled true nor settled false. A proposition that holds on both branches is settled. The sea battle is a label for that unsettled future event, not a quotation.</p>
+  <p><code>epicurus_exit</code> is Epicurus' exit in this vocabulary: keep the settling premise, drop present bivalence, and a future proposition stays contingent. That shows this fatalist inference uses the bivalence premise. Cicero, on the paraphrase above, did not take that exit. <code>no_truth_fixes_if_free_and_bivalent</code> is only the other horn (contingency together with bivalence rejects the settling premise). It is not a formalization of his positive argument.</p>
+
+  <h2>Main theorems</h2>
+  <table>
+    <thead>
+      <tr><th>Theorem</th><th>What it says</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>chrysippus</code></td><td>From <code>TruthFixesOutcome</code> and <code>BivalentNow</code>, each future proposition is <code>Fated</code> (settled true or settled false). The proof is the case split on bivalence.</td></tr>
+      <tr><td><code>chrysippus_no_contingent</code></td><td>Those hypotheses rule out <code>Contingent</code>. What is fated is not contingent, and that direction does not need excluded middle.</td></tr>
+      <tr><td><code>chrysippus_fatalism</code></td><td>Those hypotheses yield <code>Fatalism</code>: every future proposition is fated.</td></tr>
+      <tr><td><code>epicurus_exit</code></td><td>In the two-branch frame the settling premise holds, the sea battle is open now and <code>Free</code>, and <code>BivalentNow</code> fails.</td></tr>
+      <tr><td><code>freedom_without_bivalence</code></td><td>The same freedom witness, stated with no bivalence hypothesis and no use of <code>Classical.em</code> or <code>Classical.choice</code>.</td></tr>
+      <tr><td><code>truth_fixes_does_not_imply_fatalism</code></td><td>Some frame validates the settling premise and is not fatalist.</td></tr>
+      <tr><td><code>no_truth_fixes_if_free_and_bivalent</code></td><td>A contingent proposition together with present bivalence rejects the settling premise.</td></tr>
+      <tr><td><code>decided_hypotheses_satisfiable</code></td><td>Some frame validates the settling premise, present bivalence, and fatalism, so <code>chrysippus</code> is not vacuous.</td></tr>
+    </tbody>
+  </table>
+  <p><code>Free</code> is the same predicate as <code>Contingent</code>: neither settled true nor settled false at the present. The converse implication, from “not contingent” back to “fated one way or the other”, is not proved. It would be a further excluded-middle step, and <code>chrysippus</code> does not need it: bivalence already supplies the disjunction.</p>
+
+  <h2>Axioms</h2>
+  <p>Lean 4.34.0. Every theorem in the table, together with <code>TwoBranch.truth_fixes</code> and <code>TwoBranch.laterFact_fated_or_contingent</code>, prints as depending on no axioms. See <code>AXIOMS.md</code>.</p>
+
+  <h2>Layout</h2>
+  <pre>DeFato.lean                  library root
+DeFato/Frame.lean            future propositions, settled, contingent, the two premises
+DeFato/Chrysippus.lean       the fatalist inference, and a decided frame where it applies
+DeFato/Epicurus.lean         the two-branch model and the freedom witness
+DeFato/PrintAxioms.lean      #print axioms for the main theorems</pre>
+
+  <h2>Related</h2>
+  <p>The separate package <a href="https://github.com/drewarrowood/god-freedom-immortality">god-freedom-immortality</a> shows that freedom read as contingency is incompatible with one classical modal package: universal accessibility together with Scott's premises. This repository does not import that package. It asks a different question, about present bivalence for future propositions.</p>
+</body>
+</html>
